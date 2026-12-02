@@ -1,0 +1,70 @@
+Sub CATMain()
+
+    ' 获取当前CATIA应用对象
+    Dim oCATIA As Application
+    Set oCATIA = CATIA
+
+    ' 获取当前活动的零件文档
+    Dim oPartDoc As PartDocument
+    Set oPartDoc = oCATIA.ActiveDocument
+
+    ' 获取零件对象
+    Dim oPart As Part
+    Set oPart = oPartDoc.Part
+
+    ' 获取零件的主体集合
+    Dim oBodies As Bodies
+    Set oBodies = oPart.Bodies
+
+    ' 创建新的主体
+    Dim oBody As Body
+    Set oBody = oBodies.Add()
+    oBody.Name = "CylinderBody"
+
+    ' 获取主体的草图集合
+    Dim oSketches As Sketches
+    Set oSketches = oBody.Sketches
+
+    ' 获取XY平面作为草图支撑面
+    Dim oPlaneXY As Plane
+    Set oPlaneXY = oPart.OriginElements.PlaneXY
+
+    ' 在XY平面上创建草图
+    Dim oSketch As Sketch
+    Set oSketch = oSketches.Add(oPlaneXY)
+
+    ' 打开草图进行编辑
+    Dim oFactory2D As Factory2D
+    Set oFactory2D = oSketch.OpenEdition()
+
+    ' 在草图原点处创建圆，半径20mm（请根据实际尺寸修改此处）
+    Dim oCircle As Circle2D
+    Set oCircle = oFactory2D.CreateCircle(0#, 0#, 20#, 0#, 360#)
+
+    ' 关闭草图编辑
+    oSketch.CloseEdition
+
+    ' 更新零件
+    oPart.Update
+
+    ' 获取主体的形状集合
+    Dim oShapes As Shapes
+    Set oShapes = oBody.Shapes
+
+    ' 创建拉伸凸台
+    Dim oPad As Pad
+    Set oPad = oShapes.AddPad(oSketch)
+
+    ' 设置拉伸方向为法向
+    oPad.ReverseDirection = False
+
+    ' 设置拉伸类型为尺寸拉伸
+    oPad.Type = catSpecified
+
+    ' 设置拉伸高度为50mm（请根据实际尺寸修改此处）
+    oPad.Length.Value = 50#
+
+    ' 更新零件
+    oPart.Update
+
+End Sub
